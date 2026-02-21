@@ -35,8 +35,7 @@ async function login(email, password) {
         localStorage.setItem('authToken', 'demo-token-' + Date.now());
         currentUser = userData;
 
-        // FIX: honour ?redirect= param so users coming from trip generation
-        // return to trip-result.html (or wherever they were sent from)
+        
         const urlParams = new URLSearchParams(window.location.search);
         const redirectUrl = urlParams.get('redirect') || 'dashboard.html';
         window.location.href = redirectUrl;
@@ -97,8 +96,7 @@ function getCurrentUser() {
 function hasAccess() {
     return checkAuth();
 }
-// FIX: expose isUserLoggedIn globally from auth.js as a fallback
-// (gemini.js also defines it; whichever loads first wins)
+
 if (!window.isUserLoggedIn) {
     window.isUserLoggedIn = function () {
         return !!(localStorage.getItem('authToken') && localStorage.getItem('userData'));
@@ -116,13 +114,13 @@ document.addEventListener('DOMContentLoaded', () => {
             const email = document.getElementById('email').value;
             const password = document.getElementById('password').value;
             console.log('Attempting login for:', email);
-            // FIX: login() now redirects via ?redirect= param itself
+            
             const success = await login(email, password);
             if (!success) {
                 console.log('Login failed');
                 alert('Login failed. Please check your credentials.');
             }
-            // success: login() already did the redirect
+            
         });
     } else {
         console.log('Login form not found on this page');
@@ -137,16 +135,16 @@ document.addEventListener('DOMContentLoaded', () => {
             const confirmPassword = document.getElementById('confirmPassword').value;
             const passwordError = document.getElementById('passwordError');
 
-            // Reset error message
+            
             passwordError.style.display = 'none';
 
-            // Check if passwords match
+            
             if (password !== confirmPassword) {
                 passwordError.style.display = 'block';
                 return;
             }
 
-            // Password validation
+            
             const minLength = 8;
             const hasSpecialChar = /[!@#$%^&*(),.?":{}|<>]/.test(password);
             const hasNumber = /[0-9]/.test(password);

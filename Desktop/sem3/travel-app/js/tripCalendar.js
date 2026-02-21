@@ -1,22 +1,15 @@
-// ================================================================
-//  tripCalendar.js — Interactive Trip Calendar + Plan Trip Modal
-//  Features:
-//    - Full calendar grid for current month, navigable by month
-//    - Trip days highlighted: 🟢 green = upcoming, 🔵 blue = completed
-//    - Hover tooltip showing trip name and day range
-//    - Plan Trip modal: pick start date → schedule and redirect to generator
-// ================================================================
+
 
 (function () {
-    // ── State ─────────────────────────────────────────────────────
-    let calYear, calMonth; // currently displayed month/year
+    
+    let calYear, calMonth; 
     let userId = null;
     let allTrips = [];
 
     const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June',
         'July', 'August', 'September', 'October', 'November', 'December'];
 
-    // ── Init ──────────────────────────────────────────────────────
+    
     function init() {
         const userData = JSON.parse(localStorage.getItem('userData'));
         if (!userData) return;
@@ -31,17 +24,17 @@
         wirePlanTripModal();
         wireOpenBtn();
 
-        // Re-render calendar whenever trips change (after status update, save etc.)
+        
         window.addEventListener('tripsUpdated', loadTripsAndRender);
     }
 
-    // ── Load trips from localStorage ─────────────────────────────
+    
     function loadTripsAndRender() {
         allTrips = JSON.parse(localStorage.getItem(`savedTrips_${userId}`) || '[]');
         renderCalendar();
     }
 
-    // ── Calendar Rendering ────────────────────────────────────────
+    
     function renderCalendar() {
         const grid = document.getElementById('calGrid');
         const heading = document.getElementById('calMonthYear');
@@ -55,12 +48,12 @@
         const today = new Date();
         today.setHours(0, 0, 0, 0);
 
-        // Build a map: 'YYYY-MM-DD' → [tripInfo, …]
+        
         const dayMap = buildDayMap(allTrips);
 
         grid.innerHTML = '';
 
-        // Empty cells for offset
+        
         for (let i = 0; i < firstDay; i++) {
             const blank = document.createElement('div');
             blank.className = 'cal-day cal-blank';
@@ -76,12 +69,12 @@
             const key = toDateKey(calYear, calMonth + 1, d);
             const trips = dayMap[key] || [];
 
-            // Today highlight
+            
             if (dateObj.getTime() === today.getTime()) {
                 cell.classList.add('cal-today');
             }
 
-            // Colour based on trip status
+            
             if (trips.length > 0) {
                 const hasUpcoming = trips.some(t => t.status === 'Upcoming');
                 const hasCompleted = trips.some(t => t.status === 'Completed');
@@ -90,12 +83,12 @@
                 else if (hasCompleted) cell.classList.add('cal-completed');
                 else cell.classList.add('cal-saved');
 
-                // Dot indicator
+                
                 const dot = document.createElement('span');
                 dot.className = 'cal-dot';
                 cell.appendChild(dot);
 
-                // Tooltip on hover
+                
                 cell.title = trips.map(t =>
                     `${t.destination} (Day ${t._dayNum} of ${t.days})`
                 ).join('\n');
@@ -113,7 +106,7 @@
         }
     }
 
-    // Build map of YYYY-MM-DD → trips that include that date
+    
     function buildDayMap(trips) {
         const map = {};
         trips.forEach(trip => {
@@ -137,7 +130,7 @@
         return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
     }
 
-    // ── Tooltip ───────────────────────────────────────────────────
+    
     function showCalTooltip(e, trips) {
         const tip = document.getElementById('calTooltip');
         if (!tip) return;
@@ -150,7 +143,7 @@
         `).join('');
         tip.classList.add('visible');
 
-        // Position near mouse, but inside the calendar panel
+        
         const panel = document.getElementById('tripCalendarPanel');
         const pr = panel.getBoundingClientRect();
         const cr = e.target.getBoundingClientRect();
@@ -163,7 +156,7 @@
         if (tip) tip.classList.remove('visible');
     }
 
-    // ── Calendar Navigation ───────────────────────────────────────
+    
     function wireCalNav() {
         document.getElementById('calPrev')?.addEventListener('click', () => {
             calMonth--;
@@ -177,7 +170,7 @@
         });
     }
 
-    // ── Plan Trip Modal ───────────────────────────────────────────
+    
     function wireOpenBtn() {
         document.getElementById('openPlanTripBtn')?.addEventListener('click', openPlanModal);
     }
@@ -190,13 +183,13 @@
         });
         document.getElementById('confirmPlanTripBtn')?.addEventListener('click', confirmPlanTrip);
 
-        // Live date preview when inputs change
+        
         ['ptmStartDate', 'ptmDays'].forEach(id => {
             document.getElementById(id)?.addEventListener('change', updateDatePreview);
             document.getElementById(id)?.addEventListener('input', updateDatePreview);
         });
 
-        // Budget chip radio styling
+        
         document.querySelectorAll('input[name="ptmBudget"]').forEach(radio => {
             radio.addEventListener('change', () => {
                 document.querySelectorAll('.ptm-chip').forEach(c => c.classList.remove('active'));
@@ -225,7 +218,7 @@
         if (modal) modal.style.display = 'none';
     }
 
-    // Show a row of coloured day pills as preview
+    
     function updateDatePreview() {
         const preview = document.getElementById('ptmDatePreview');
         if (!preview) return;
@@ -267,11 +260,11 @@
             return;
         }
 
-        // Derive season from start date month
+        
         const month = new Date(startDate).getMonth() + 1;
         const season = window.deriveSeason ? window.deriveSeason(month) : 'Winter';
 
-        // Build tripParams and navigate to trip-result.html
+        
         const tripParams = {
             destination,
             days,
@@ -280,7 +273,7 @@
             weather: 'Mixed',
             season,
             month: String(month),
-            startDate  // store the date so we can highlight on calendar
+            startDate  
         };
         sessionStorage.setItem('tripParams', JSON.stringify(tripParams));
         sessionStorage.removeItem('currentTripData');
@@ -289,14 +282,14 @@
         window.location.href = 'trip-result.html';
     }
 
-    // ── Boot ──────────────────────────────────────────────────────
+    
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', init);
     } else {
         init();
     }
 
-    // Expose dispatcher so dashboard.js can notify calendar of changes
+    
     window.refreshTripCalendar = function () {
         allTrips = JSON.parse(localStorage.getItem(`savedTrips_${userId}`) || '[]');
         renderCalendar();

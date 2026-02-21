@@ -1,9 +1,4 @@
-// ================================================================
-//  tripGenerator.js — Trip Result Page Logic
-//  Features: budget breakdown, hotel scoring & badges, favorites,
-//  editable activities, collapsible days, regen day, JSON download,
-//  dark mode, travel quotes progress bar
-// ================================================================
+
 
 const TRAVEL_QUOTES = [
     '"The world is a book and those who do not travel read only one page." – Augustine',
@@ -43,7 +38,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     console.log('[TripGen] tripParams:', tripParams);
 
-    // Check cache first
+    
     const cachedRaw = sessionStorage.getItem('currentTripData');
     if (cachedRaw) {
         try {
@@ -57,7 +52,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (_) { }
     }
 
-    // Generate fresh
+    
     generateAndRender(tripParams);
     wireButtons(tripParams);
 });
@@ -108,38 +103,38 @@ function wireButtons(params) {
     if (darkBtn) darkBtn.addEventListener('click', toggleDarkMode);
 }
 
-// ─── Render ──────────────────────────────────────────────────
+
 function renderTripResults(plan, params) {
     // Header
     setEl('tripDestinationTitle', plan.destination || 'Your Trip');
     setEl('bestArea', plan.best_area_to_stay || '');
     setEl('weatherLabel', `${plan.weather_condition || ''} · ${plan.season || ''}`);
 
-    // Budget breakdown
+    
     const budgetNum = extractINRNumber(plan.budget_inr_numeric || plan.estimated_total_cost || '0');
     renderBudgetBreakdown(budgetNum, plan.estimated_total_cost);
 
-    // Hotels — score, badge, sort
+    
     const hotels = scoreAndSortHotels(plan.hotels || [], params?.budget || 'Medium');
     renderHotels(hotels);
 
-    // Itinerary
+    
     renderItinerary(plan.itinerary || [], plan, params);
 
-    // Tips
+    
     setEl('transportTips', plan.transport_tips || 'No transport info available.');
     setEl('safetyTips', plan.safety_tips || 'No safety info available.');
 
-    // Load persisted edits
+    
     loadEditedActivities(plan.destination);
 
-    // Load favorites state
+    
     refreshFavoriteButtons();
 
     showResults();
 }
 
-// ─── Budget Breakdown ─────────────────────────────────────────
+
 function extractINRNumber(val) {
     if (typeof val === 'number') return val;
     const str = String(val).replace(/[₹,\s]/g, '');
@@ -198,7 +193,7 @@ function renderBudgetBreakdown(total, displayTotal) {
     `;
 }
 
-// ─── Hotel Scoring & Badges ───────────────────────────────────
+
 function scoreAndSortHotels(hotels, selectedBudget) {
     const budgetMap = { 'Low': 0, 'Medium': 1, 'Luxury': 2 };
     const catMap = { 'Budget': 0, 'Mid-Range': 1, 'Luxury': 2 };

@@ -1,6 +1,4 @@
-// ================================================================
-//  dashboard.js — Dashboard: Saved Trips + Bucket List + Budget + Notes
-// ================================================================
+
 
 window.toggleBucketListItem = toggleBucketListItem;
 window.deleteBucketListItem = deleteBucketListItem;
@@ -80,7 +78,7 @@ function initializeDashboard(userId) {
     displayNotes(notes, userId);
 }
 
-// ── Saved Trips ──────────────────────────────────────────────────
+
 function loadSavedTrips(userId) {
     const trips = JSON.parse(localStorage.getItem(`savedTrips_${userId}`)) || [];
     displaySavedTrips(trips, userId);

@@ -1,14 +1,8 @@
-// ================================================================
-//  gemini.js — Gemini API Integration for AI Travel Planner
-//  Model: gemini-2.5-flash  |  Currency: INR (₹) only
-// ================================================================
+
 
 const GEMINI_API_KEY = 'AIzaSyDkI6gG8arNOgDYM7-kaOGwi_twIu8hR88';
 const GEMINI_API_URL = 'https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash:generateContent';
 
-// ---------------------------------------------------------------------------
-//  Auth helper — available on EVERY page that loads gemini.js
-// ---------------------------------------------------------------------------
 window.isUserLoggedIn = function () {
   return !!(localStorage.getItem('authToken') && localStorage.getItem('userData'));
 };
@@ -41,7 +35,7 @@ async function generateTripPlan(destination, days, budget, interests, weather = 
     ? interests.join(', ')
     : 'general sightseeing';
 
-  // ── Weather activity guidance ──────────────────────────────
+  
   const weatherGuidance = weather === 'Sunny'
     ? 'Prioritize outdoor attractions, parks, beaches, open-air markets, and scenic viewpoints.'
     : weather === 'Rainy'
@@ -185,9 +179,7 @@ CRITICAL: Return ONLY valid JSON. No markdown fences. No backticks. No extra tex
   return parseGeminiJSON(rawText);
 }
 
-/**
- * Regenerates only a single day of the itinerary.
- */
+
 async function regenerateSingleDay(destination, dayNum, totalDays, budget, interests, weather, season, existingItinerary) {
   const existingDays = existingItinerary
     .filter(d => d.day !== dayNum)
@@ -235,19 +227,17 @@ Return ONLY a JSON object for Day ${dayNum} in this exact format (no markdown, n
   return parseGeminiJSON(rawText);
 }
 
-/**
- * Robustly extracts JSON from Gemini's text output.
- */
+
 function parseGeminiJSON(text) {
   try { return JSON.parse(text.trim()); } catch (_) { }
 
-  // Strip markdown fences
+  
   const fenceMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/);
   if (fenceMatch) {
     try { return JSON.parse(fenceMatch[1].trim()); } catch (_) { }
   }
 
-  // Extract first { ... } block
+  
   const braceStart = text.indexOf('{');
   const braceEnd = text.lastIndexOf('}');
   if (braceStart !== -1 && braceEnd > braceStart) {
@@ -259,6 +249,6 @@ function parseGeminiJSON(text) {
   throw new Error('Could not parse Gemini response. Please try regenerating.');
 }
 
-// Expose globally
+
 window.generateTripPlan = generateTripPlan;
 window.regenerateSingleDay = regenerateSingleDay;

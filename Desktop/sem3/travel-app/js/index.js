@@ -1,6 +1,4 @@
-// ================================================================
-//  index.js — Homepage: Trip Generator Form + Auth Navigation
-// ================================================================
+
 
 document.addEventListener('DOMContentLoaded', () => {
     const user = JSON.parse(localStorage.getItem('userData'));
@@ -36,7 +34,7 @@ function updateNavigation(user) {
     }
 }
 
-// ── Season badge live update ────────────────────────────────────
+
 const SEASON_CONFIG = {
     Summer: { emoji: '☀️', label: 'Summer Season' },
     Monsoon: { emoji: '🌧️', label: 'Monsoon Season' },
@@ -89,7 +87,7 @@ function handleTripGenerate() {
     const budget = budgetRadio ? budgetRadio.value : 'Medium';
     const interests = Array.from(document.querySelectorAll('.interest-checkbox:checked')).map(cb => cb.value);
 
-    // ── New: weather + season ────────────────────────────────────
+    
     const weather = document.getElementById('tripWeather')?.value || 'Mixed';
     const month = document.getElementById('tripMonth')?.value || '12';
     const season = window.deriveSeason ? window.deriveSeason(month) : 'Winter';
@@ -102,7 +100,7 @@ function handleTripGenerate() {
     window.location.href = 'trip-result.html';
 }
 
-// Preset city pages (original functionality preserved)
+
 const cityPages = {
     'hyderabad': 'hyderabad.html',
     'kochi': 'kochi.html',
@@ -124,14 +122,14 @@ function handleLogout() {
     window.location.href = 'index.html';
 }
 
-// ── Dark mode ─────────────────────────────────────────────────
+
 function applyDarkMode() {
     if (localStorage.getItem('darkMode') === 'on') {
         document.body.classList.add('dark-mode');
     }
 }
 
-// ── Toast ─────────────────────────────────────────────────────
+
 function showIndexToast(message, type = 'info') {
     const existing = document.querySelector('.trip-toast');
     if (existing) existing.remove();

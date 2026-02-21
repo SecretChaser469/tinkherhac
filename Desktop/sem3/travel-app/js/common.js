@@ -99,10 +99,10 @@ function handleLogout() {
     window.location.href = 'index.html';
 }
 function isUserLoggedIn() {
-    // FIX: check both token AND userData — not just userData
+    
     return !!(localStorage.getItem('authToken') && localStorage.getItem('userData'));
 }
-// FIX: expose on window so index.js / tripGenerator.js can call window.isUserLoggedIn()
+
 window.isUserLoggedIn = isUserLoggedIn;
 
 function requireLogin(redirectUrl = 'login.html') {
@@ -113,7 +113,7 @@ function requireLogin(redirectUrl = 'login.html') {
     return true;
 }
 
-// ── deriveSeason — shared utility used by index.js + tripCalendar.js ──
+
 window.deriveSeason = function (month) {
     month = parseInt(month, 10);
     if (month >= 3 && month <= 6) return 'Summer';
